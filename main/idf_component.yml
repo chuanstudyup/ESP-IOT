@@ -1,0 +1,7 @@
+## IDF Component Manager Manifest File
+dependencies:
+  ## Required IDF version
+  idf:
+    version: '>=5.0.0'
+  espressif/esp_rainmaker: ^1.7.0
+  esp-idf-lib/sht3x: ^1.0.8

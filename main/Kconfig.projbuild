@@ -1,0 +1,49 @@
+menu "Example Configuration"
+
+    config EXAMPLE_BOARD_BUTTON_GPIO
+        int "Boot Button GPIO"
+        default 28 if IDF_TARGET_ESP32C5
+        default 9 if IDF_TARGET_ESP32C3 || IDF_TARGET_ESP32C6 || IDF_TARGET_ESP32C2 || IDF_TARGET_ESP32H2
+        default 0
+        help
+            GPIO number on which the "Boot" button is connected. This is generally used
+            by the application for custom operations like toggling states, resetting to defaults, etc.
+    
+    config EXAMPLE_SHT3X_ADDR
+        hex "I2C address of SHT3x"
+        default 0x44
+        help
+            I2C address of SHT3x, either 0x44 or 0x45. When ADDR pin is
+            grounded, choose 0x44. When ADDR pin is pulled up to VDD, choose
+            0x45.
+
+    config EXAMPLE_I2C_SCL_PIN
+        int "SCL GPIO Number"
+        default 23
+        help
+            GPIO number for I2C Master clock line.
+
+    config EXAMPLE_I2C_SDA_PIN
+        int "SDA GPIO Number"
+        default 22
+        help
+            GPIO number for I2C Master data line.
+    
+    config PIR_SENSOR_GPIO
+        int "PIR Sensor GPIO"
+        default 19
+        help
+            GPIO number on which the PIR motion sensor is connected.
+
+    config LIGHT_WHITE_GPIO
+        int "Light White GPIO"
+        default 25
+        help
+            GPIO number on which the white channel of the light is connected.
+
+    config LIGHT_WARM_GPIO
+        int "Light Warm GPIO"
+        default 26
+        help
+            GPIO number on which the warm channel of the light is connected.
+endmenu
