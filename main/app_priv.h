@@ -19,12 +19,19 @@
 #define DEFAULT_MOTION_SENSOR_STATE false
 #define DEFAULT_MOTION_SENSOR_NOTIFY true
 
+#define REPORT_PERIOD_MIN 1 // minutes
+#define REPORT_PERIOD_MAX 60 // minutes
+#define REPORT_PERIOD_DEFAULT 5 // minutes
+
 /* Custom Device and param */
 #define CUSTOM_PARAM_HUIDITY   "Humidity"
 #define CUSTOM_PARAM_HUIDITY_TYPE "esp.param.humidity"
 
 #define CUSTOM_PARAM_ENVIRONMENT_LIGHT   "Environment Brightness"
 #define CUSTOM_PARAM_ENVIRONMENT_LIGHT_TYPE   "esp.param.environment-light"
+
+#define CUSTOM_PARAM_REPORT_PERIOD   "Report Period"
+#define CUSTOM_PARAM_REPORT_PERIOD_TYPE   "esp.param.report-period"
 
 #define ESP_RMAKER_DEVICE_MOTION_SENSOR   "esp.device.motion-sensor"
 #define ESP_RMAKER_PARAM_MOTION_TRIGGERED    "esp.param.motion-triggered"
@@ -52,3 +59,6 @@ int app_get_light_brightness_white(void);
 void app_set_light_brightness_white(int white);
 int app_get_light_brightness_warm(void);
 void app_set_light_brightness_warm(int warm);
+
+void change_report_period(int period);
+int get_report_period(void);

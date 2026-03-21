@@ -45,6 +45,29 @@ static float g_humidity = DEFAULT_HUMIDITY;
 static int g_environment_brightness = 0; // current environment brightness from light sensor, range 0 ~100
 static adc_oneshot_unit_handle_t adc1_handle = NULL;
 
+static int l_report_period_ms = REPORT_PERIOD_DEFAULT * 60 * 1000; /* minute */
+static SemaphoreHandle_t report_period_mutex = NULL;
+
+void change_report_period(int period)
+{
+    if (report_period_mutex) {
+        xSemaphoreTake(report_period_mutex, portMAX_DELAY);
+        l_report_period_ms = period * 60 * 1000;
+        xSemaphoreGive(report_period_mutex);
+    }
+}
+
+int get_report_period()
+{
+    if (report_period_mutex) {
+        xSemaphoreTake(report_period_mutex, portMAX_DELAY);
+        int period_ms = l_report_period_ms;
+        xSemaphoreGive(report_period_mutex);
+        return period_ms;
+    }
+    return REPORT_PERIOD_DEFAULT * 60 * 1000;
+}
+
 static void sht3x_sensror_init(void)
 {
     ESP_ERROR_CHECK(i2cdev_init());
@@ -313,7 +336,9 @@ static void app_sensor_driver_task(void *arg)
     int current_time = 0, wait_time = 1000; /* ms */
     uint32_t io_num = 0;
     int motion_time = 0;
-
+    int period = REPORT_PERIOD_DEFAULT;
+    int period_ms = period * 60 * 1000;
+    esp_rmaker_param_t * param = NULL;
 
     while (true)
     {
@@ -347,8 +372,10 @@ static void app_sensor_driver_task(void *arg)
         }
 temp_proc:
 #endif
+        period_ms = get_report_period();
+
         current_time = esp_timer_get_time() / 1000; /* ms */
-        if ((current_time - last_temp_update_time) >= (REPORTING_PERIOD * 1000))
+        if ((current_time - last_temp_update_time) >= period_ms)
         {
 
             sensor_data_update();
@@ -365,14 +392,14 @@ temp_proc:
             last_temp_update_time = current_time;
         }
 
-        wait_time = (REPORTING_PERIOD * 1000) - (current_time - last_temp_update_time);
+        wait_time = period_ms - (current_time - last_temp_update_time);
         if (wait_time < 0)
         {
             wait_time = 10;
         }
-        if (wait_time > REPORTING_PERIOD * 1000)
+        if (wait_time > period_ms)
         {
-            wait_time = REPORTING_PERIOD * 1000;
+            wait_time = period_ms;
         }
         ESP_LOGI(TAG, "remaining %d bytes stack", uxTaskGetStackHighWaterMark(NULL));
         vTaskDelay(wait_time / portTICK_PERIOD_MS);
@@ -391,6 +418,9 @@ void app_driver_init()
     light_sensror_init();
     sht3x_sensror_init();
     sensor_data_update();
+
+    report_period_mutex = xSemaphoreCreateMutex();
+
 #if 0
     pir_motion_sensor_init();
     light_init();
